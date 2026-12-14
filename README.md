@@ -58,5 +58,5 @@ Environment variables:
 Results from 2026-12-12 are in `test/results/`:
 - Read-only: 100/100 in 33 s.
 - Wallet: 126/126.
-  - Deploy tx `0xf179bb86…ab693` at block 169806 created contract `0xee950464633f3aab235f5631bce0df176febb151`.
-  - Fee: 0.0000138 ATV.
+  - Deploy tx `0x3fb36e97…0a6e7` at block 180771 created contract `0x1be31bbb677bfdf1f826bb86092497a699defcb6`.
+  - Fee: 0.000061137440387296 ATV.
