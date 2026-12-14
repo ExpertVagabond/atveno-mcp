@@ -1,134 +1,340 @@
-# atveno-mcp
+<div align="center">
+
+<img src="assets/banner.svg" alt="atveno-mcp" width="100%" />
+
+**Give Claude, Cursor or any MCP client first-class access to the Atveno Testnet.**<br/>
+Blocks with real PoW difficulty, fees, transactions, logs, contract calls and London-EVM checks,<br/>
+with every Atveno RPC quirk handled for you.
 
 [![CI](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml)
-[![Live testnet canary](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml)
-[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Testnet check](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml)
+![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.32-6f42c1)
+![Chain](https://img.shields.io/badge/chain-20261117-5eead4)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-MCP server for the **Atveno Testnet**, a London-EVM proof-of-work chain.
+[Quickstart](#-quickstart) · [Try it](#-try-it) · [Tools](#-tools) · [Atveno vs Ethereum](#-how-atveno-differs-from-ethereum) · [Errors](#-errors) · [Development](#-development)
 
-**31 read-only tools**, plus 2 wallet tools when a testnet key is set. They cover blocks with real difficulty, fees, transactions, logs, contract calls, unsigned transaction builders, London bytecode checks and Atveno-aware error hints.
+</div>
 
-**Read-only by default.** Without `ATVENO_PRIVATE_KEY`, the wallet tools are not registered and nothing can be signed or sent. With a key set, the wallet refuses every chain except 20261117.
+---
 
-## Network
+## ✨ Why this exists
 
-| Network | Chain ID | RPC | Currency |
-| --- | --- | --- | --- |
-| Atveno Testnet | `20261117` (`0x13528fd`) | `https://rpc-testnet.atveno.ai` | ATV, 18 decimals |
+Atveno's RPC looks like Ethereum's but differs in ways that break standard tooling. Blocks have no `difficulty` field, so **ethers v6 and Foundry fail to parse them**. `safe` and `finalized` error out. `eth_getLogs` rejects ranges past the head. Post-London opcodes fail at runtime.
 
-Faucet: https://faucet.atveno.ai/ (1 ATV per claim). There is no public explorer yet. The chain ID was confirmed with `eth_chainId` against the live RPC.
+This server smooths all of that over, so an agent can just ask:
 
-## RPC quirks this server handles
+- **33 tools**: 31 read-only, plus 2 wallet tools that appear only when you set a testnet key
+- **Every quirk handled**, measured on the live testnet rather than assumed ([details](#-how-atveno-differs-from-ethereum))
+- **Errors an agent can act on**: a category, a retryable flag and a fix-it hint matched to Atveno's real error strings
+- **Safe by default**: read-only without a key, broadcasts are never auto-retried, and the wallet refuses every chain but 20261117
+- **Tested**: 28 offline unit tests on every push, plus a live run that passed 126/126 tools and scenarios, including a mined contract deploy
 
-Standard tooling stumbles on several of these. Each one was measured on the live testnet:
+## 🚀 Quickstart
 
-| Quirk | What the server does |
-|---|---|
-| Block JSON has no `difficulty` | Reads it with the DIFFICULTY opcode via `eth_call` and labels it with `difficulty_source` |
-| `safe` / `finalized` return -39001 | Maps them to head−12 / head−64 (our defaults; override with env) |
-| `eth_getBlockReward` fails by number | Resolves the number to a hash first |
-| `eth_getLogs` errors past the head and on wide ranges | Clamps to the head, splits into 1,000-block chunks, caps at 1,000 logs |
-| Batches over 20 are rejected | Splits batches into groups of 20 |
-| London EVM: PUSH0, TSTORE, MCOPY… fail with NotActivated | `check_bytecode_london`, plus warnings and refusals in build/send |
-| Pending block has `hash: null` | Reads its difficulty at the `pending` tag |
+> **Requirements:** Node.js 20 or newer. The package is not on npm yet, so build from source:
 
-The missing `difficulty` field is the one that matters most outside this server: ethers v6 and Foundry fail to parse Atveno blocks until the RPC adds it, while viem and web3.py work.
-
-## Install
-
-```sh
-git clone https://github.com/ExpertVagabond/atveno-mcp && cd atveno-mcp
+```bash
+git clone https://github.com/ExpertVagabond/atveno-mcp.git
+cd atveno-mcp
 npm install && npm run build
+```
+
+<details open>
+<summary><b>Claude Code</b></summary>
+
+```bash
 claude mcp add atveno -- node "$PWD/dist/index.js"
 ```
 
-Or in any MCP client config:
+</details>
+
+<details>
+<summary><b>Claude Desktop</b></summary>
+
+Add this to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/`):
 
 ```json
 {
   "mcpServers": {
     "atveno": {
       "command": "node",
-      "args": ["/path/to/atveno-mcp/dist/index.js"]
+      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"]
     }
   }
 }
 ```
 
+</details>
+
+<details>
+<summary><b>Cursor</b></summary>
+
+Add this to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for every project:
+
+```json
+{
+  "mcpServers": {
+    "atveno": {
+      "command": "node",
+      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+</details>
+
+<details>
+<summary><b>Enable the wallet tools (optional)</b></summary>
+
+```json
+{
+  "mcpServers": {
+    "atveno": {
+      "command": "node",
+      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"],
+      "env": { "ATVENO_PRIVATE_KEY": "0x…" }
+    }
+  }
+}
+```
+
+> [!WARNING]
+> Use a throwaway **testnet** key only. Get free ATV from the [faucet](https://faucet.atveno.ai/) (1 ATV per claim).
+
+</details>
+
+## 💬 Try it
+
+Ask your agent things like:
+
+- *"What's the current difficulty and block time on Atveno?"*
+- *"Is this contract London-compatible? `0x…`"*
+- *"Show me the logs for this contract over the last 5,000 blocks."*
+- *"Did my transaction `0x…` make it in, and how many confirmations does it have?"*
+- *"Give me a Foundry config for Atveno."*
+
+Real responses from the live testnet:
+
+```jsonc
+// get_difficulty
+{
+  "block": 184449,
+  "difficulty": "25812416267",
+  "difficulty_hex": "0x6028a370b",
+  "source": "DIFFICULTY opcode via eth_call"
+}
+```
+
+```jsonc
+// send_raw_transaction while the mempool already holds that nonce at the same fee
+{
+  "errorCategory": "validation",
+  "isRetryable": false,
+  "message": "replacement transaction underpriced",
+  "code": -32000,
+  "hint": "A tx with this nonce is pending. +5% was refused in testing; 2x maxFeePerGas and maxPriorityFeePerGas was accepted."
+}
+```
+
+## 🧰 Tools
+
+Parameters marked `?` are optional. Block parameters accept a number or a tag: `latest`, `pending`, `earliest`, `safe` or `finalized`.
+
+#### Chain
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `get_chain_info` | Network parameters plus live head, gas price, client and sync status. **Start here.** | |
+| `get_block` | Block with the real PoW difficulty filled in, plus a summary | `block?`, `full_transactions?` |
+| `get_block_by_hash` | The same, by hash; useful for canonical-chain checks after reorgs | `hash` |
+| `get_difficulty` | PoW difficulty at a block, read with the DIFFICULTY opcode | `block?` |
+| `get_block_reward` | Miner and uncle rewards (`eth_getBlockReward`); a number is resolved to a hash for you | `block?` |
+| `get_fees` | Base fee, tip and a suggested EIP-1559 `maxFeePerGas` | |
+| `get_fee_history` | `eth_feeHistory` with reward percentiles and readable base fees | `block_count?`, `reward_percentiles?` |
+| `network_stats` | Block-time distribution, miner share, gas use and uncles over N blocks | `blocks?` |
+
+#### Accounts
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `get_balance` | Balance in wei and ATV | `address`, `block?` |
+| `get_nonce` | Mined and pending nonce; a gap means transactions are waiting | `address` |
+| `get_code` | Deployed bytecode and its size against the EIP-170 limit | `address` |
+| `get_storage_at` | Raw 32-byte storage slot | `address`, `slot` |
+| `get_account_info` | Balance, nonce and code in one call (`eth_getAccountInfo`) | `address` |
+
+#### Transactions
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `get_transaction` | Transaction with value in ATV and fees in gwei | `hash` |
+| `get_transaction_receipt` | Receipt with plain-language status, fee paid, contract address and logs | `hash` |
+| `tx_status` | One-shot status (unknown, pending, mined or reorged) with confirmations and depth | `hash` |
+| `wait_for_transaction` | Poll until mined with N confirmations, or time out | `hash`, `confirmations?`, `timeout_seconds?` |
+| `get_transaction_by_sender_and_nonce` | Find the transaction an address sent at a nonce; useful after a replacement | `sender`, `nonce` |
+| `send_raw_transaction` | Broadcast a signed transaction; refuses the wrong chain or type 3/4 locally first | `signed_tx` |
+
+#### Contracts
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `call` | `eth_call` that encodes and decodes from a signature and decodes reverts | `to`, `signature?`, `args?`, `data?` |
+| `estimate_gas` | Gas estimate plus a padded limit (×1.2); omit `to` to estimate a deploy | `to?`, `data?`, `value?` |
+| `get_logs` | `eth_getLogs` clamped to the head and split into 1,000-block chunks, with optional decoding | `address?`, `event?`, `from_block?`, `to_block?` |
+| `encode_function_data` | ABI-encode calldata from a signature | `signature`, `args?` |
+| `decode_function_data` | Decode calldata, or return just the selector | `data`, `signature?` |
+| `decode_event_log` | Decode one log against an event signature | `event`, `topics`, `data` |
+
+#### Build and simulate
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `build_transaction` | Unsigned EIP-1559 transaction with pending nonce, safe fees and padded gas; omit `to` to deploy | `from`, `to?`, `value?`, `data?` |
+| `simulate_transaction` | Dry run with `eth_call` and `eth_estimateGas`; returns gas used or the decoded revert | `from?`, `to?`, `data?` |
+
+#### Developer
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `check_bytecode_london` | Finds PUSH0, TLOAD/TSTORE, MCOPY and other post-London opcodes; checks EIP-170 | `bytecode?` or `address?` |
+| `rpc_capabilities` | Probes which of 29 JSON-RPC methods the endpoint actually serves | |
+| `add_network_params` | Ready-to-paste config for wallets, viem, Foundry and Hardhat | `rpc_url?` |
+| `atveno_docs` | Curated links into docs.atveno.ai by topic | `topic?` |
+
+#### Wallet (only with `ATVENO_PRIVATE_KEY`)
+
+| Tool | What it does | Key params |
+| --- | --- | --- |
+| `wallet_address` | The server wallet's address and balance | |
+| `send_transaction` | Build, sign and broadcast; refuses post-London initcode or an unaffordable transaction | `to?`, `value?`, `data?`, `signature?`, `args?` |
+
+## 🔍 How Atveno differs from Ethereum
+
+Each row was measured against the live testnet:
+
+| Quirk | Effect on standard tooling | What this server does |
+| --- | --- | --- |
+| Block JSON has no `difficulty` | ethers v6 and Foundry fail to parse blocks | Reads it with the `DIFFICULTY` opcode via `eth_call` and labels the source |
+| `safe` / `finalized` return `-39001` | Finality-aware clients break | Maps them to head − 12 / head − 64 (configurable) |
+| `eth_getBlockReward` fails by number | Reward lookups fail | Resolves the number to a hash first |
+| `eth_getLogs` rejects ranges past the head, or wider than ~1,000 blocks | Indexers and log scans error | Clamps to the head, chunks the range, caps results at 1,000 logs |
+| JSON-RPC batches over 20 are rejected | Batching clients fail | Splits batches into groups of 20 |
+| London EVM (no Shanghai or Cancun) | Code from solc 0.8.20+ hits `NotActivated` at runtime | `check_bytecode_london`, plus warnings and refusals before you deploy |
+| The pending block has `hash: null` | Lookups by pending hash fail | Reads pending difficulty at the `pending` tag |
+
+## 🚨 Errors
+
+Every failure comes back as an MCP error (`isError: true`) with a JSON body an agent can act on:
+
+```jsonc
+{
+  "errorCategory": "business",   // transient | validation | business | permission
+  "isRetryable": false,          // true only for transient errors
+  "message": "insufficient funds for gas * price + value: have 0 want 42000000000001",
+  "code": -32003,
+  "hint": "Balance must cover gas * maxFeePerGas + value. Testnet ATV: https://faucet.atveno.ai/ (1 ATV per claim)."
+}
+```
+
+- **Reads** retry transient failures (network, timeout, 5xx, 429) twice, after 1 s and then 3 s.
+- **Broadcasts are never retried.** An uncertain send is checked with `tx_status` instead, so nothing is double-sent.
+
+## ⚙️ Configuration
+
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `ATVENO_RPC_URL` | `https://rpc-testnet.atveno.ai` | Point at another node |
-| `ATVENO_SAFE_DEPTH` | `12` | Blocks behind head that `safe` resolves to |
-| `ATVENO_FINALIZED_DEPTH` | `64` | Blocks behind head that `finalized` resolves to |
-| `ATVENO_PRIVATE_KEY` | unset | Enables `wallet_address` and `send_transaction`. Use a testnet key only. |
+| `ATVENO_SAFE_DEPTH` | `12` | Blocks behind the head that `safe` resolves to |
+| `ATVENO_FINALIZED_DEPTH` | `64` | Blocks behind the head that `finalized` resolves to |
+| `ATVENO_PRIVATE_KEY` | *unset* | Enables the wallet tools. **Testnet keys only.** |
 
-## Tools
+#### Network
 
-- **chain:** get_chain_info, get_block, get_block_by_hash, get_difficulty, get_block_reward, get_fees, get_fee_history, network_stats
-- **account:** get_balance, get_nonce, get_code, get_storage_at, get_account_info
-- **transactions:** get_transaction, get_transaction_receipt, tx_status, wait_for_transaction, get_transaction_by_sender_and_nonce, send_raw_transaction
-- **contracts:** call, estimate_gas, get_logs, encode_function_data, decode_function_data, decode_event_log
-- **build:** build_transaction, simulate_transaction
-- **dev:** check_bytecode_london, rpc_capabilities, add_network_params, atveno_docs
-- **wallet** (only with `ATVENO_PRIVATE_KEY`): wallet_address, send_transaction
+| | |
+| --- | --- |
+| Chain ID | `20261117` (`0x13528fd`) |
+| RPC | `https://rpc-testnet.atveno.ai` |
+| Currency | ATV, 18 decimals |
+| EVM | London |
+| Block gas limit | 30,000,000 |
+| Faucet | https://faucet.atveno.ai/ |
+| Docs | https://docs.atveno.ai/en |
 
-### Errors
+## 🔒 Security
 
-Failures come back as `isError` with `{errorCategory, isRetryable, message, code?, hint?}`. Categories are `transient`, `validation`, `business` and `permission`; only `transient` is retryable.
+- With no `ATVENO_PRIVATE_KEY`, the server **cannot sign or send anything**: the wallet tools are not registered at all.
+- With a key set, the wallet refuses every chain ID except `20261117` and checks the balance before signing.
+- The key is read from the environment only. It is never logged or written to disk, and never returned by any tool.
+- Broadcasts are never retried automatically.
 
-The hints are matched against the error text the testnet actually returns. For example:
+## 🛠 Development
 
-- `already known`: the first send worked, so the hint says to track it and not re-sign.
-- `replacement transaction underpriced`: a 5% bump was refused in testing and 2× was accepted.
-- `insufficient funds`: points to the faucet.
-
-Reads retry transient failures (network, timeout, 5xx, 429) twice, after 1 s and then 3 s. Broadcasts are never retried, because an uncertain send is checked with `tx_status` rather than resent.
-
-## Development
-
-```sh
+```bash
 npm install
-npm test           # build + hermetic unit tests + tool-list handshake
-npm run test:live  # every tool against the live testnet, read-only
-npm run quality    # typecheck + npm test
+npm test            # build, then the offline unit tests and the tool-list handshake
+npm run test:live   # every tool against the live testnet (read-only)
+npm run quality     # typecheck + npm test
 ```
 
-### CI split
+| Script | What it does |
+| --- | --- |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm run dev` | Recompile on change |
+| `npm run type-check` | `tsc --noEmit` |
+| `npm test` | Offline: 28 unit tests plus an MCP handshake (31 tools without a key, 33 with one) |
+| `npm run test:live` | `test/battle.mjs`: about 100 live checks. Add `--wallet` with a funded testnet key for 126 |
 
-There are two workflows, kept separate on purpose:
+<details>
+<summary><b>Project structure</b></summary>
 
-- **`ci.yml`** gates every push. It runs a typecheck, a build and a dist-shape check on Node 20, 22 and 24, then the unit tests and an MCP handshake.
-  - The unit tests cover the error classifier against the real testnet error strings, the London scan, ABI coercion, and the RPC client's retry rules against a local HTTP server.
-  - The handshake asserts 31 tools without a key, 33 with one, unique names and usable descriptions.
-  - It is fully hermetic: no chain access.
-- **`live.yml`** runs on demand (`gh workflow run live.yml`); there is no schedule, so it sends no recurring traffic to Atveno's RPC. It calls every read tool against the testnet, so a failure means *the testnet changed*, not the code. Examples: the RPC starts serving `difficulty`, `safe` starts resolving, a limit moves, or an error string changes and a hint stops matching. It runs without a key, so it sends nothing.
+```text
+src/
+├── index.ts          # MCP server, tool registration, error envelope
+├── network.ts        # Atveno Testnet parameters and env overrides
+├── rpc.ts            # JSON-RPC client: timeouts, retries, batch splitting
+├── hints.ts          # Atveno error strings → category + fix-it hint
+├── london.ts         # Post-London opcode and EIP-170 scanner
+├── abi.ts            # Signature parsing and argument coercion
+├── util.ts           # Shared schemas, block enrichment, difficulty
+└── tools/
+    ├── chain.ts      # blocks, difficulty, rewards, fees, stats
+    ├── account.ts    # balances, nonces, code, storage
+    ├── transaction.ts  # lookups, status, wait, raw broadcast
+    ├── contract.ts   # call, estimate, logs, encode/decode
+    ├── build.ts      # unsigned tx builder, simulation
+    ├── dev.ts        # London check, RPC probe, network params, docs
+    └── wallet.ts     # signing tools (only with a key)
+test/
+├── unit.test.mjs     # offline unit tests
+├── ci-list-tools.mjs # offline MCP handshake
+├── battle.mjs        # live end-to-end run
+└── results/          # recorded live runs
+```
 
-### Battle test
+</details>
 
-`test/battle.mjs` drives the built server over stdio. Read-only mode covers:
+### Continuous integration
 
-- every tool, plus edge cases
-- RPC error paths
-- input validation
-- 12 parallel calls
-- env overrides
-- a dead RPC
+| Workflow | When it runs | What it checks |
+| --- | --- | --- |
+| [`ci.yml`](.github/workflows/ci.yml) | Every push and PR | Typecheck, build and dist check on Node 20, 22 and 24, then the unit tests and the MCP handshake. **No chain access.** |
+| [`live.yml`](.github/workflows/live.yml) | On demand | Every read tool against the live testnet. A failure means the testnet changed, not the code. Runs without a key, so it sends nothing. |
 
-`--wallet`, with `ATVENO_PRIVATE_KEY` set, adds:
+## 📊 Status
 
-- three RPC-rejected transactions: nonce too low, intrinsic gas, and over the block gas limit
-- two 1-wei self-transfers
-- a replacement sequence:
-  - a duplicate send (`already known`)
-  - a same-fee replacement (`replacement transaction underpriced`)
-  - a 2× replacement that gets mined
-- a 10-byte London contract deploy, then a call to it
+**v0.1.0**. Private, not yet on npm. See the [CHANGELOG](CHANGELOG.md).
 
-## Status
+Last full live runs, on 2026-12-12 (raw output in [`test/results/`](test/results)):
 
-v0.1.0. Private, not published to npm.
+| Run | Result |
+| --- | --- |
+| Read-only | ✅ 100/100 |
+| Wallet | ✅ 126/126, including a mined London deploy at block 180771 ([`0x1be31bbb…defcb6`](test/results/wallet-2026-12-12.json)) |
 
-Last full runs, on 2026-12-12 (raw output in `test/results/`):
+## 📄 License
 
-- **Read-only:** 100/100 in 33 s.
-- **Wallet:** 126/126. Deploy tx `0x3fb36e97…0a6e7` at block 180771 created contract `0x1be31bbb677bfdf1f826bb86092497a699defcb6`, for a fee of 0.000061137440387296 ATV.
+[MIT](LICENSE)

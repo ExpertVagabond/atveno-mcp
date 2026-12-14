@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="220" viewBox="0 0 880 220" role="img" aria-labelledby="t d">
+  <title id="t">atveno-mcp</title>
+  <desc id="d">MCP server for the Atveno Testnet</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#161b2e"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="220" rx="18" fill="url(#bg)"/>
+  <!-- a short chain of blocks -->
+  <g transform="translate(64 62)" fill="none" stroke="url(#accent)" stroke-width="4" stroke-linejoin="round">
+    <rect x="0" y="22" width="52" height="52" rx="10"/>
+    <rect x="76" y="22" width="52" height="52" rx="10"/>
+    <rect x="152" y="22" width="52" height="52" rx="10" fill="#5eead41f"/>
+    <path d="M52 48h24M128 48h24" stroke-linecap="round"/>
+  </g>
+  <text x="300" y="112" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="46" font-weight="700">atveno-mcp</text>
+  <text x="302" y="148" fill="#9da7b3" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="19">MCP server for the Atveno Testnet · chain 20261117</text>
+</svg>
