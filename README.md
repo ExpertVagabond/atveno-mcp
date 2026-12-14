@@ -101,7 +101,7 @@ There are two workflows, kept separate on purpose:
   - The unit tests cover the error classifier against the real testnet error strings, the London scan, ABI coercion, and the RPC client's retry rules against a local HTTP server.
   - The handshake asserts 31 tools without a key, 33 with one, unique names and usable descriptions.
   - It is fully hermetic: no chain access.
-- **`live.yml`** runs daily. It calls every read tool against the testnet, so a failure means *the testnet changed*, not the code. Examples: the RPC starts serving `difficulty`, `safe` starts resolving, a limit moves, or an error string changes and a hint stops matching. It runs without a key, so it sends nothing.
+- **`live.yml`** runs on demand (`gh workflow run live.yml`); there is no schedule, so it sends no recurring traffic to Atveno's RPC. It calls every read tool against the testnet, so a failure means *the testnet changed*, not the code. Examples: the RPC starts serving `difficulty`, `safe` starts resolving, a limit moves, or an error string changes and a hint stops matching. It runs without a key, so it sends nothing.
 
 ### Battle test
 

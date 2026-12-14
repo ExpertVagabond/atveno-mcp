@@ -10,7 +10,7 @@ Not yet published to npm.
 
 ### Added
 
-- Two-tier CI. The hermetic `ci.yml` gates every push: Node 20, 22 and 24, unit tests, and an MCP handshake. The `live.yml` canary runs daily against the testnet in read-only mode.
+- Two-tier CI. The hermetic `ci.yml` gates every push: Node 20, 22 and 24, unit tests, and an MCP handshake. The `live.yml` canary runs against the testnet on demand, read-only, with no schedule.
 - Hermetic unit tests (`test/unit.test.mjs`):
   - the error classifier, against verbatim testnet error strings
   - the London scan: PUSH data, CBOR metadata, EIP-170

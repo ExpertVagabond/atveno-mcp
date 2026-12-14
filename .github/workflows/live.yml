@@ -1,5 +1,8 @@
 # Live testnet canary.
 #
+# Manual only (Actions tab or `gh workflow run live.yml`), so no recurring traffic hits Atveno's RPC.
+# To make it a daily canary, add under `on:`:  schedule: [{ cron: "41 10 * * *" }]
+#
 # Deliberately NOT on push. These checks assert real chain behaviour, so a failure here means the
 # TESTNET changed, not the code. Running them per-push would turn RPC hiccups into red builds.
 #
@@ -14,8 +17,6 @@
 name: Live testnet canary
 
 on:
-  schedule:
-    - cron: "41 10 * * *" # daily, off the hour
   workflow_dispatch:
 
 jobs:
