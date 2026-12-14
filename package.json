@@ -1,0 +1,31 @@
+{
+  "name": "@purplesquirrel/atveno-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for the Atveno testnet (chain 20261117): blocks with real difficulty, fees, txs, logs, contract calls, London bytecode checks and Atveno-aware error hints",
+  "type": "module",
+  "bin": {
+    "atveno-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "lint": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "test": "node test/battle.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "viem": "^2.58.10",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
