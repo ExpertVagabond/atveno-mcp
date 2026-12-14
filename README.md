@@ -29,8 +29,9 @@ Reads retry transient failures (network, timeout, 5xx, 429) twice, at 1 s and th
 ## Use
 
 ```sh
+git clone https://github.com/ExpertVagabond/atveno-mcp && cd atveno-mcp
 npm install && npm run build
-claude mcp add atveno -- node /Users/matthewkarsten/projects/atveno-mcp/dist/index.js
+claude mcp add atveno -- node "$PWD/dist/index.js"
 ```
 
 Environment variables:
