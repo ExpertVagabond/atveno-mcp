@@ -326,7 +326,7 @@ test/
 
 ## 📊 Status
 
-**v0.1.0**. Private, not yet on npm. See the [CHANGELOG](CHANGELOG.md).
+**v0.1.0**. Not yet published to npm; install from source (above). See the [CHANGELOG](CHANGELOG.md).
 
 Last full live runs, on 2026-12-12 (raw output in [`test/results/`](test/results)):
 
