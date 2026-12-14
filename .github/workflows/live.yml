@@ -1,0 +1,40 @@
+# Live testnet canary.
+#
+# Deliberately NOT on push. These checks assert real chain behaviour, so a failure here means the
+# TESTNET changed, not the code. Running them per-push would turn RPC hiccups into red builds.
+#
+# What this is watching for:
+#   - the RPC starts returning `difficulty` (the opcode workaround can be retired)
+#   - `safe` / `finalized` start resolving instead of returning -39001
+#   - eth_getLogs or batch limits move
+#   - an error string changes, so a hint stops matching
+#   - the chain ID or RPC host changes
+#
+# Read-only: no key is configured here, so the wallet tools are not registered and nothing is sent.
+name: Live testnet canary
+
+on:
+  schedule:
+    - cron: "41 10 * * *" # daily, off the hour
+  workflow_dispatch:
+
+jobs:
+  live:
+    name: live testnet assertions (read-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node test/battle.mjs --json live-results.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: live-results
+          path: live-results.json
+          retention-days: 14

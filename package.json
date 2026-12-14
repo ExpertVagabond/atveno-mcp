@@ -1,24 +1,45 @@
 {
   "name": "@purplesquirrel/atveno-mcp",
   "version": "0.1.0",
-  "description": "MCP server for the Atveno testnet (chain 20261117): blocks with real difficulty, fees, txs, logs, contract calls, London bytecode checks and Atveno-aware error hints",
+  "description": "MCP server for the Atveno testnet (chain 20261117): blocks with real difficulty, fees, txs, logs, contract calls, London bytecode checks and Atveno-aware error hints. Read-only unless a testnet key is set.",
+  "author": "Matthew Karsten",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "atveno-mcp": "dist/index.js"
   },
+  "main": "dist/index.js",
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "atveno",
+    "evm",
+    "london",
+    "pow",
+    "blockchain",
+    "testnet"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ExpertVagabond/atveno-mcp.git"
+  },
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit",
+    "prepare": "npm run build",
+    "dev": "tsc --watch",
     "start": "node dist/index.js",
-    "test": "node test/battle.mjs"
+    "type-check": "tsc --noEmit",
+    "test": "npm run build && node --test test/unit.test.mjs && node test/ci-list-tools.mjs",
+    "test:live": "npm run build && node test/battle.mjs",
+    "quality": "npm run type-check && npm test"
   },
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "viem": "^2.58.10",
