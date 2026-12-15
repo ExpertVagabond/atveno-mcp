@@ -8,6 +8,7 @@ with every Atveno RPC quirk handled for you.
 
 [![CI](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml)
 [![Testnet check](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml)
+[![npm](https://img.shields.io/npm/v/@purplesquirrel/atveno-mcp?logo=npm&color=cb3837)](https://www.npmjs.com/package/@purplesquirrel/atveno-mcp)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.32-6f42c1)
@@ -38,19 +39,13 @@ This server smooths all of that over, so an agent can just ask:
 
 ## 🚀 Quickstart
 
-> **Requirements:** Node.js 20 or newer. The package is not on npm yet, so build from source:
-
-```bash
-git clone https://github.com/ExpertVagabond/atveno-mcp.git
-cd atveno-mcp
-npm install && npm run build
-```
+> **Requirements:** Node.js 20 or newer. Nothing to clone or build: `npx` fetches [`@purplesquirrel/atveno-mcp`](https://www.npmjs.com/package/@purplesquirrel/atveno-mcp) from npm.
 
 <details open>
 <summary><b>Claude Code</b></summary>
 
 ```bash
-claude mcp add atveno -- node "$PWD/dist/index.js"
+claude mcp add atveno -- npx -y @purplesquirrel/atveno-mcp
 ```
 
 </details>
@@ -64,8 +59,8 @@ Add this to `claude_desktop_config.json` (macOS: `~/Library/Application Support/
 {
   "mcpServers": {
     "atveno": {
-      "command": "node",
-      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "@purplesquirrel/atveno-mcp"]
     }
   }
 }
@@ -82,8 +77,8 @@ Add this to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for e
 {
   "mcpServers": {
     "atveno": {
-      "command": "node",
-      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "@purplesquirrel/atveno-mcp"]
     }
   }
 }
@@ -98,16 +93,30 @@ Add this to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for e
 {
   "mcpServers": {
     "atveno": {
-      "command": "node",
-      "args": ["/absolute/path/to/atveno-mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@purplesquirrel/atveno-mcp"],
       "env": { "ATVENO_PRIVATE_KEY": "0x…" }
     }
   }
 }
 ```
 
+In Claude Code: `claude mcp add atveno -e ATVENO_PRIVATE_KEY=0x… -- npx -y @purplesquirrel/atveno-mcp`
+
 > [!WARNING]
 > Use a throwaway **testnet** key only. Get free ATV from the [faucet](https://faucet.atveno.ai/) (1 ATV per claim).
+
+</details>
+
+<details>
+<summary><b>From source</b></summary>
+
+```bash
+git clone https://github.com/ExpertVagabond/atveno-mcp.git
+cd atveno-mcp
+npm install && npm run build
+claude mcp add atveno -- node "$PWD/dist/index.js"
+```
 
 </details>
 
@@ -330,7 +339,7 @@ test/
 
 ## 📊 Status
 
-**v0.1.0**. Not yet published to npm; install from source (above). See the [CHANGELOG](CHANGELOG.md).
+**v0.1.0**, published on npm as [`@purplesquirrel/atveno-mcp`](https://www.npmjs.com/package/@purplesquirrel/atveno-mcp). See the [CHANGELOG](CHANGELOG.md).
 
 Last full live runs, on 2026-12-12 (raw output in [`test/results/`](test/results)):
 
