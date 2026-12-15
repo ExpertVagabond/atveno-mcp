@@ -16,6 +16,10 @@ with every Atveno RPC quirk handled for you.
 
 [Quickstart](#-quickstart) · [Try it](#-try-it) · [Tools](#-tools) · [Atveno vs Ethereum](#-how-atveno-differs-from-ethereum) · [Errors](#-errors) · [Development](#-development)
 
+<img src="assets/demo.gif" alt="Claude Code answering a question about the live Atveno Testnet through atveno-mcp" width="100%" />
+
+<sub>A real answer from the live testnet through Claude Code. The ~15 s wait for the answer is cut. Re-record with <code>vhs assets/demo.tape</code>.</sub>
+
 </div>
 
 ---

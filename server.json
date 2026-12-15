@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ExpertVagabond/atveno-mcp",
+  "description": "Atveno Testnet (chain 20261117): blocks with PoW difficulty, fees, txs, logs, calls, London checks.",
+  "repository": {
+    "url": "https://github.com/ExpertVagabond/atveno-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@purplesquirrel/atveno-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "ATVENO_RPC_URL",
+          "description": "RPC endpoint (default https://rpc-testnet.atveno.ai)",
+          "isRequired": false
+        },
+        {
+          "name": "ATVENO_PRIVATE_KEY",
+          "description": "Testnet-only key; enables the wallet tools",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
