@@ -48,6 +48,13 @@ if (withKey.length !== READ_TOOLS + WALLET_TOOLS.length || missing.length) {
   failures.push(`with a key: expected ${READ_TOOLS + WALLET_TOOLS.length} tools, got ${withKey.length}; missing ${missing.join(", ") || "none"}`);
 }
 
+// Hosts (and directories that list MCP servers) need all four hints as booleans to warn before a write.
+const HINTS = ["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"];
+const unhinted = withKey.filter((t) => HINTS.some((h) => typeof t.annotations?.[h] !== "boolean"));
+if (unhinted.length) failures.push(`tools missing annotation hints: ${unhinted.map((t) => t.name).join(", ")}`);
+const writes = withKey.filter((t) => !t.annotations?.readOnlyHint).map((t) => t.name).sort();
+if (writes.join() !== "send_raw_transaction,send_transaction") failures.push(`unexpected write tools: ${writes.join(", ")}`);
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL: ${f}`);
   process.exit(1);

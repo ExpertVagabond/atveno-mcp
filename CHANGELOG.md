@@ -6,10 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
-Not yet published to npm.
+## [0.1.1] — 2026-12-17
 
 ### Added
 
+- MCP tool annotations on all 33 tools. `send_transaction` and `send_raw_transaction` are marked destructive and not read-only, so hosts can ask before a broadcast. Every other tool is read-only. The five pure encode/decode/docs helpers are marked closed-world. The CI handshake test now fails if any tool is missing one of the four hints.
 - Two-tier CI. The hermetic `ci.yml` gates every push: Node 20, 22 and 24, unit tests, and an MCP handshake. The `live.yml` canary runs against the testnet on demand, read-only, with no schedule.
 - Hermetic unit tests (`test/unit.test.mjs`):
   - the error classifier, against verbatim testnet error strings
@@ -40,4 +41,5 @@ First build: 31 read tools plus 2 wallet tools against the Atveno Testnet (chain
 - `test/battle.mjs` results: read-only 100/100; wallet 126/126, including a mined London deploy at block 180771.
 
 [unreleased]: https://github.com/ExpertVagabond/atveno-mcp/compare/main...HEAD
+[0.1.1]: https://github.com/ExpertVagabond/atveno-mcp/commits/main
 [0.1.0]: https://github.com/ExpertVagabond/atveno-mcp/commits/main

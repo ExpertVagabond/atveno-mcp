@@ -9,6 +9,7 @@ with every Atveno RPC quirk handled for you.
 [![CI](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/ci.yml)
 [![Testnet check](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml/badge.svg)](https://github.com/ExpertVagabond/atveno-mcp/actions/workflows/live.yml)
 [![npm](https://img.shields.io/npm/v/@purplesquirrel/atveno-mcp?logo=npm&color=cb3837)](https://www.npmjs.com/package/@purplesquirrel/atveno-mcp)
+[![M8ven Score](https://m8ven.ai/badge/mcp/expertvagabond-atveno-mcp-svyqez?v=e52e0640df4fd560ea8a0a438c4ccd8e)](https://m8ven.ai/mcp/expertvagabond-atveno-mcp-svyqez?s=readme)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![MCP SDK](https://img.shields.io/badge/MCP_SDK-1.32-6f42c1)
