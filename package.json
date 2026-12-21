@@ -1,6 +1,6 @@
 {
   "name": "@purplesquirrel/atveno-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "MCP server for the Atveno testnet (chain 20261117): blocks with real difficulty, fees, txs, logs, contract calls, London bytecode checks and Atveno-aware error hints. Read-only unless a testnet key is set.",
   "author": "Matthew Karsten",
   "license": "MIT",

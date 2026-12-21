@@ -16,7 +16,7 @@ import { registerWalletTools } from "./tools/wallet.js";
 
 const net = resolveNetwork();
 const rpc = new RpcClient(net);
-const server = new McpServer({ name: "atveno-mcp", version: "0.1.1" });
+const server = new McpServer({ name: "atveno-mcp", version: "0.1.2" });
 
 const json = (v: unknown) => JSON.stringify(v, (_k, x) => (typeof x === "bigint" ? x.toString() : x), 2);
 
