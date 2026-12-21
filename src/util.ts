@@ -34,7 +34,8 @@ export async function resolveTag(rpc: RpcClient, tag: string | number | undefine
 const DIFFICULTY_CODE = "0x4460005260206000f3"; // DIFFICULTY PUSH1 0 MSTORE PUSH1 32 PUSH1 0 RETURN
 const difficultyCache = new Map<string, bigint>();
 
-// Block JSON has no `difficulty`; the DIFFICULTY opcode at that block returns the real PoW value.
+// The DIFFICULTY opcode at a block returns its real PoW value. Atveno's block JSON lacked `difficulty` until
+// 2026-12-21; it carries it now, and this stays as the fallback (and backs get_difficulty).
 export async function difficultyAt(rpc: RpcClient, blockNumberHex: string, blockHash?: string): Promise<bigint> {
   const key = blockHash ?? blockNumberHex;
   const hit = difficultyCache.get(key);
@@ -49,7 +50,8 @@ export async function difficultyAt(rpc: RpcClient, blockNumberHex: string, block
 
 export type RawBlock = Record<string, any> & { number: string; hash: string; timestamp: string; transactions: unknown[] };
 
-// Adds what the RPC leaves out, labelled so nobody mistakes it for a field Atveno returned.
+// Fills `difficulty` only if a block lacks it (Atveno's RPC returns it since 2026-12-21), labelled so nobody
+// mistakes it for a field Atveno returned.
 export async function enrichBlock(rpc: RpcClient, b: RawBlock) {
   const out: Record<string, unknown> = { ...b };
   if (!("difficulty" in b)) {

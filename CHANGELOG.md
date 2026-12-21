@@ -6,6 +6,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 
 ## [Unreleased]
 
+### Changed
+
+- Atveno's RPC returns `difficulty`, `nonce` and `mixHash` on blocks since 2026-12-21 (checked back to block 151940), so ethers v6 and Foundry read it directly. `get_block` now passes the field through and only fills it with the DIFFICULTY opcode if a block lacks it. The README quirk table marks this fixed and records the measured `eth_getLogs` limits (span under 10,000 blocks, 20,000 results).
+- The live battle test no longer requires `difficulty_source`, which is only set when the server fills the field in.
+
 ## [0.1.1] — 2026-12-17
 
 ### Added

@@ -46,7 +46,7 @@ export function registerChainTools(register: Register, rpc: RpcClient) {
 
   register(
     "get_block",
-    "Block by number or tag, with the real PoW difficulty filled in (the RPC omits it) and a summary. full_transactions returns tx objects instead of hashes.",
+    "Block by number or tag, with the real PoW difficulty (filled in with the DIFFICULTY opcode if the RPC ever leaves it out) and a summary. full_transactions returns tx objects instead of hashes.",
     { block: blockTag, full_transactions: z.boolean().optional() },
     async ({ block, full_transactions }) => enrichBlock(rpc, await getBlock(rpc, block, !!full_transactions)),
   );

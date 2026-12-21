@@ -28,7 +28,7 @@ with every Atveno RPC quirk handled for you.
 
 ## ✨ Why this exists
 
-Atveno's RPC looks like Ethereum's but differs in ways that break standard tooling. Blocks have no `difficulty` field, so **ethers v6 and Foundry fail to parse them**. `safe` and `finalized` error out. `eth_getLogs` rejects ranges past the head. Post-London opcodes fail at runtime.
+Atveno's RPC looks like Ethereum's but differs in ways that trip up standard tooling. `safe` and `finalized` error out. `eth_getLogs` rejects ranges past the head and spans of 10,000 blocks or more. Batches over 20 calls are rejected whole. Post-London opcodes fail at runtime. (Until 2026-12-21 blocks also had no `difficulty` field, which broke ethers v6 and Foundry. Atveno fixed that; the server still fills it in if it is ever missing.)
 
 This server smooths all of that over, so an agent can just ask:
 
@@ -163,7 +163,7 @@ Parameters marked `?` are optional. Block parameters accept a number or a tag: `
 | Tool | What it does | Key params |
 | --- | --- | --- |
 | `get_chain_info` | Network parameters plus live head, gas price, client and sync status. **Start here.** | |
-| `get_block` | Block with the real PoW difficulty filled in, plus a summary | `block?`, `full_transactions?` |
+| `get_block` | Block with its PoW difficulty (filled in if ever missing), plus a summary | `block?`, `full_transactions?` |
 | `get_block_by_hash` | The same, by hash; useful for canonical-chain checks after reorgs | `hash` |
 | `get_difficulty` | PoW difficulty at a block, read with the DIFFICULTY opcode | `block?` |
 | `get_block_reward` | Miner and uncle rewards (`eth_getBlockReward`); a number is resolved to a hash for you | `block?` |
@@ -232,10 +232,10 @@ Each row was measured against the live testnet:
 
 | Quirk | Effect on standard tooling | What this server does |
 | --- | --- | --- |
-| Block JSON has no `difficulty` | ethers v6 and Foundry fail to parse blocks | Reads it with the `DIFFICULTY` opcode via `eth_call` and labels the source |
+| ~~Block JSON has no `difficulty`~~ fixed by Atveno 2026-12-21 | ethers v6 and Foundry failed to parse blocks | Fallback only: if a block lacks it, reads it with the `DIFFICULTY` opcode via `eth_call` and labels the source |
 | `safe` / `finalized` return `-39001` | Finality-aware clients break | Maps them to head − 12 / head − 64 (configurable) |
 | `eth_getBlockReward` fails by number | Reward lookups fail | Resolves the number to a hash first |
-| `eth_getLogs` rejects ranges past the head, or wider than ~1,000 blocks | Indexers and log scans error | Clamps to the head, chunks the range, caps results at 1,000 logs |
+| `eth_getLogs` rejects ranges past the head, spans of 10,000+ blocks, or more than 20,000 results | Indexers and log scans error | Clamps to the head, chunks the range, caps results at 1,000 logs |
 | JSON-RPC batches over 20 are rejected | Batching clients fail | Splits batches into groups of 20 |
 | London EVM (no Shanghai or Cancun) | Code from solc 0.8.20+ hits `NotActivated` at runtime | `check_bytecode_london`, plus warnings and refusals before you deploy |
 | The pending block has `hash: null` | Lookups by pending hash fail | Reads pending difficulty at the `pending` tag |

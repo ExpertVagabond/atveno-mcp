@@ -74,7 +74,7 @@ let head = await rpcHead();
 
 section("chain");
 await run("chain info, chain ID matches", "get_chain_info", {}, (b) => b.chain_id_matches && b.head >= head - 5);
-await run("latest block has real difficulty", "get_block", {}, (b) => BigInt(b.difficulty) > 0n && b.difficulty_source);
+await run("latest block has real difficulty", "get_block", {}, (b) => BigInt(b.difficulty) > 0n);
 const b151859 = await run("block 151859 holds the HelloAtveno deploy", "get_block", { block: 151859, full_transactions: true }, (b) =>
   b.transactions.some((t) => t.hash === DEPLOY_TX),
 );
@@ -82,7 +82,7 @@ await run("same block by hex number", "get_block", { block: "0x25133" }, (b) => 
 await run("block by hash round-trips", "get_block_by_hash", { hash: b151859?.hash }, (b) => b.summary.number === 151859);
 await run("unknown hash -> found:false", "get_block_by_hash", { hash: `0x${"ab".repeat(32)}` }, (b) => b.found === false);
 await run("genesis (earliest)", "get_block", { block: "earliest" }, (b) => b.summary.number === 0);
-await run("pending block (no hash) gets difficulty", "get_block", { block: "pending" }, (b) => b.summary.number >= head && BigInt(b.difficulty) > 0n && /pending/.test(b.difficulty_source));
+await run("pending block (no hash) has difficulty", "get_block", { block: "pending" }, (b) => b.summary.number >= head && BigInt(b.difficulty) > 0n && (!b.difficulty_source || /pending/.test(b.difficulty_source)));
 await run("difficulty at pending", "get_difficulty", { block: "pending" }, (b) => BigInt(b.difficulty) > 0n);
 head = await rpcHead();
 await run("safe tag -> head-12", "get_block", { block: "safe" }, (b) => Math.abs(b.summary.number - (head - 12)) <= 3);
